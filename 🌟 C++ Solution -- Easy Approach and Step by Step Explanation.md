@@ -1,10 +1,10 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/detect-cycle-in-an-undirected-graph/1?_gl=1*7n5nvw*_up*MQ..*_gs*MQ..&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09pbgqNAyqVxhcm8IAnjUTMlLJhIC1w5aC7xa3QAQYivF9iTVK4woaUaAsehEALw_wcB&gbraid=0AAAAAC9yBkCuY1XCOe54dwAzS3bpeogBG)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/bipartite-graph/1?_gl=1*14wt02e*_up*MQ..*_gs*MQ..&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09pbgqNAyqVxhcm8IAnjUTMlLJhIC1w5aC7xa3QAQYivF9iTVK4woaUaAsehEALw_wcB&gbraid=0AAAAAC9yBkCuY1XCOe54dwAzS3bpeogBG)
 
 ### Problem Description
 
-**Task:** Given an undirected graph with V vertices numbered from 0 to V - 1, represented by an adjacency list adj[][], where adj[u] contains all vertices adjacent to vertex u, find if the graph contains a cycle.Return true if the graph contains a cycle; otherwise, return false.Note: The graph may consist of multiple connected components.Examples:Input: adj[][] = [[1, 2], [0, 2], [0, 1, 3], [2]]
+**Task:** Given an undirected graph represented by an adjacency list adj[][], check whether the graph is bipartite or not.A bipartite graph is a graph whose vertices can be colored using two colors such that no two adjacent vertices have the same color. Equivalently, the vertices can be divided into two disjoint sets such that:Every edge connects a vertex from one set to a vertex in the other set.No edge connects two vertices within the same set.Examples:Input: adj[][] = [[1], [0, 2], [1]]
 
 #### Examples
 
@@ -12,19 +12,9 @@ The problem can be found at the following link: [Question Link](https://www.geek
 
 - **Output:**
 ```text
-true 1 - > 2 - > 0 - > 1 is a cycle.
+true
 ```
-
-##### Example 2
-
-- **Input:**
-```text
-adj[][] = [[1], [0, 2], [1, 3], [2]]
-```
-- **Output:**
-```text
-false No cycle in the graph.
-```
+- **Explanation:** The vertices can be colored using two colors such that every pair of adjacent vertices has different colors.Input: adj[][] = [[3, 2], [2], [0, 1, 3], [0, 2]]Output: false Explanation: The vertices form a triangle, so it is not possible to color them using two colors without two adjacent vertices having the same color.
 
 ### Time and Auxiliary Space Complexity
 
@@ -35,46 +25,48 @@ false No cycle in the graph.
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-01 22:49:04
+- **Submitted:** 2026-12-02 22:59:19
 - **Status:** Correct
 - **Marks:** 4
 
 ```cpp
 class Solution {
-public:
-    bool dfs(int node, int parent, vector<int>& visited,
-             vector<vector<int>>& adj) {
+  public:
+    enum Color { Red, Blue };
+    bool isBipartite(vector<vector<int>> &adj) {
+      // code here
+      int V = adj.size();
 
-        visited[node] = 1;
+      // node, color (0, 1)
+      queue<pair<int, Color>> q;
+      q.push({0, Color::Red});
 
-        for (int neighbor : adj[node]) {
+      vector<pair<bool, Color>> vis(V, {false, Color::Red});
 
-            if (!visited[neighbor]) {
-                if (dfs(neighbor, node, visited, adj))
-                    return true;
+      while (!q.empty()) {
+        int size = q.size();
+        for (int i = 0; i < size; i++) {
+          auto [node, color] = q.front();
+          q.pop();
+
+          vis[node] = {true, color};
+
+          for (int edge : adj[node]) {
+            auto [visited, next_color] = vis[edge];
+            if (visited) {
+              if (color == next_color)
+                return false;
+            } else {
+              next_color = (color == Color::Red ? Color::Blue : Color::Red);
+              q.push({edge, next_color});
             }
-            else if (neighbor != parent) {
-                return true;
-            }
+          }
         }
+      }
 
-        return false;
-    }
-
-    bool isCycle(vector<vector<int>>& adj) {
-        int V = adj.size();
-        vector<int> visited(V, 0);
-
-        for (int i = 0; i < V; i++) {
-            if (!visited[i]) {
-                if (dfs(i, -1, visited, adj))
-                    return true;
-            }
-        }
-
-        return false;
+      return true;
     }
 };
 ```
 
-*Generated on: 12/1/2026, 10:49:31 PM*
+*Generated on: 12/2/2026, 10:59:48 PM*
