@@ -1,63 +1,63 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/ancestor-nodes-in-dag/1?_gl=1*4juz9m*_up*MQ..*_gs*MQ..&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09pbgqNAyqVxhcm8IAnjUTMlLJhIC1w5aC7xa3QAQYivF9iTVK4woaUaAsehEALw_wcB&gbraid=0AAAAAC9yBkCuY1XCOe54dwAzS3bpeogBG)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1)
 
 ### Problem Description
 
-**Task:** Given a Directed Acyclic Graph (DAG) with V vertices numbered from 0 to V - 1, represented as an adjacency list adj[][], where adj[u] contains all vertices directly reachable from vertex u.Return a 2D array containing all ancestors of each vertex, sorted in ascending order.A vertex u is considered an ancestor of vertex v if there exists a directed path from u to v in the graph.Examples:Input: adj[][] = [[4], [2], [], [], [1, 3]]Output: [[], [0, 4], [0, 1, 4], [0, 4], [0]]
+**Task:** Given an undirected, weighted, and connected graph represented by an adjacency list adj[][][], where adj[u] contains pairs [v, w] representing an edge between vertices u and v with weight w.A Minimum Spanning Tree (MST) is a subset of edges that connects all vertices of the graph without forming any cycle and has the minimum possible total edge weight.Find the total weight of the Minimum Spanning Tree (MST) using Prim's Algorithm.Examples:Input: adj[][][] = [[[1, 5], [2, 1]], [[0, 5], [2, 3]], [[0, 1], [1, 3]]]
 
 #### Examples
 
 ##### Example 1
 
-- **Explanation:** There is no ancestor of 0. Ancestors of 1 are 0, 4. Ancestors of 2 are 0, 1, 4. Ancestors of 3 are 0, 4. Ancestors of 4 is 0.
-
-##### Example 2
-
-- **Input:**
+- **Output:**
 ```text
-adj[][] = [[1, 2], [2], [3], []]Output: [[], [0], [0, 1], [0, 1, 2]] There is no ancestor of 0. Ancestors of 1 is 0. Ancestors of 2 are 0, 1. Ancestors of 3 are 0, 1, 2.
+4 The MST contains edges (0, 2) with weight 1 and (1, 2) with weight 3. The total weight is 1 + 3 = 4.Input: adj[][][] = [[[1, 5]], [[0, 5]]] Output: 5 Explanation: Only one Spanning Tree is possible which has a weight of 5.
 ```
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(V * (V + E))
-- **Expected Auxiliary Space Complexity:** O(V^2)
+- **Expected Time Complexity:** O((V + E) log V)
+- **Expected Auxiliary Space Complexity:** O(V + E)
 
 ### Accepted Solutions (1)
 
-#### Solution 1 (Java)
+#### Solution 1 (C++)
 
-- **Submitted:** 2026-12-06 22:13:16
+- **Submitted:** 2026-12-08 23:00:50
 - **Status:** Correct
 - **Marks:** 4
 
-```java
+```cpp
 class Solution {
-    public ArrayList<ArrayList<Integer>> findAncestors(
-        ArrayList<ArrayList<Integer>> adj) {
-        // Code here
-        int v = adj.size();
-        ArrayList<ArrayList<Integer>> ans = new ArrayList<>(v);
-        for(int i = 0; i < v; i++){
-            ans.add(new ArrayList<>());
+  public:
+    int primMST(vector<vector<vector<int>>> &adj) {
+      // code here
+      int n = adj.size();
+      int weightMST = 0;
+      vector<bool> visited(n, false);
+      priority_queue<pair<int, int>, vector<pair<int, int>>,
+                     greater<pair<int, int>>>
+          pq;
+      pq.push({0, 0});
+
+      while (!pq.empty()) {
+        int wt = pq.top().first, node = pq.top().second;
+        pq.pop();
+        if (visited[node])
+          continue;
+        visited[node] = true;
+        weightMST += wt;
+
+        for (auto &it : adj[node]) {
+          if (!visited[it[0]]) {
+            pq.push({it[1], it[0]});
+          }
         }
-        for(int src = 0; src < v; src++){
-            boolean[] visited = new boolean[v];
-            dfs(src, src, adj, visited, ans);
-        }
-        return ans;
+      }
+      return weightMST;
     }
-    private void dfs(int src, int curr, ArrayList<ArrayList<Integer>> adj, boolean[] visited, ArrayList<ArrayList<Integer>> ans){
-        for(int nxt : adj.get(curr)){
-            if(!visited[nxt]){
-                visited[nxt] = true;
-                ans.get(nxt).add(src);
-                dfs(src, nxt, adj, visited, ans);
-            }
-        }
-    }
-}
+};
 ```
 
-*Generated on: 12/6/2026, 10:13:48 PM*
+*Generated on: 12/8/2026, 11:01:19 PM*
