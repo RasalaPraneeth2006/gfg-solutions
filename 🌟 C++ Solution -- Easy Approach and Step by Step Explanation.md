@@ -1,10 +1,10 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimum-weight-cycle/1)
 
 ### Problem Description
 
-**Task:** Given an undirected, weighted, and connected graph represented by an adjacency list adj[][][], where adj[u] contains pairs [v, w] representing an edge between vertices u and v with weight w.A Minimum Spanning Tree (MST) is a subset of edges that connects all vertices of the graph without forming any cycle and has the minimum possible total edge weight.Find the total weight of the Minimum Spanning Tree (MST) using Prim's Algorithm.Examples:Input: adj[][][] = [[[1, 5], [2, 1]], [[0, 5], [2, 3]], [[0, 1], [1, 3]]]
+**Task:** Given an undirected and weighted graph represented by an adjacency list adj[][][], where adj[u] contains pairs [v, w] representing an edge between vertices u and v with weight w.Find the minimum weight cycle in the graph and return its total weight.Note: The graph is guaranteed to contain at least one cycle.Examples:Input: adj[][][] = [[[1, 2], [4, 3]], [[0, 2], [2, 2], [3, 1], [4, 1]], [[1, 2], [3, 4]], [[1, 1], [2, 4]], [[1, 1], [0, 3]]]Output: 6
 
 #### Examples
 
@@ -12,52 +12,74 @@ The problem can be found at the following link: [Question Link](https://www.geek
 
 - **Output:**
 ```text
-4 The MST contains edges (0, 2) with weight 1 and (1, 2) with weight 3. The total weight is 1 + 3 = 4.Input: adj[][][] = [[[1, 5]], [[0, 5]]] Output: 5 Explanation: Only one Spanning Tree is possible which has a weight of 5.
+5
 ```
+- **Explanation:** Minimum-weighted cycle is 1 - > 3 - > 4 - > 1 with a total weight of 5(1 + 2 + 2).
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O((V + E) log V)
+- **Expected Time Complexity:** O(E * (V + E) log V)
 - **Expected Auxiliary Space Complexity:** O(V + E)
 
 ### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-08 23:00:50
+- **Submitted:** 2026-12-09 20:40:11
 - **Status:** Correct
-- **Marks:** 4
+- **Marks:** 8
 
 ```cpp
 class Solution {
   public:
-    int primMST(vector<vector<vector<int>>> &adj) {
-      // code here
-      int n = adj.size();
-      int weightMST = 0;
-      vector<bool> visited(n, false);
-      priority_queue<pair<int, int>, vector<pair<int, int>>,
-                     greater<pair<int, int>>>
-          pq;
-      pq.push({0, 0});
+    int findMinCycle(vector<vector<vector<int>>>& adj) {
+        int n = adj.size();
+        const long long INF = LLONG_MAX / 4;
+        long long ans = INF;
 
-      while (!pq.empty()) {
-        int wt = pq.top().first, node = pq.top().second;
-        pq.pop();
-        if (visited[node])
-          continue;
-        visited[node] = true;
-        weightMST += wt;
+        for (int u = 0; u < n; u++) {
+            for (int i = 0; i < (int)adj[u].size(); i++) {
+                int v = adj[u][i][0];
+                int w = adj[u][i][1];
 
-        for (auto &it : adj[node]) {
-          if (!visited[it[0]]) {
-            pq.push({it[1], it[0]});
-          }
+                if (v < u) continue;          // each undirected edge handled once
+                if (v == u) {                 // self-loop is itself a cycle
+                    ans = min(ans, (long long)w);
+                    continue;
+                }
+
+                // Dijkstra from u to v, ignoring this particular edge (index i at u)
+                vector<long long> dist(n, INF);
+                priority_queue<pair<long long,int>,
+                               vector<pair<long long,int>>,
+                               greater<pair<long long,int>>> pq;
+                dist[u] = 0;
+                pq.push({0, u});
+
+                while (!pq.empty()) {
+                    auto [d, x] = pq.top();
+                    pq.pop();
+                    if (d > dist[x]) continue;
+                    if (d + w >= ans) break;  // can't improve the answer
+                    if (x == v) {
+                        ans = min(ans, d + w);
+                        break;
+                    }
+                    for (int j = 0; j < (int)adj[x].size(); j++) {
+                        if (x == u && j == i) continue;   // skip the removed edge
+                        int y = adj[x][j][0];
+                        int wt = adj[x][j][1];
+                        if (dist[y] > d + wt) {
+                            dist[y] = d + wt;
+                            pq.push({dist[y], y});
+                        }
+                    }
+                }
+            }
         }
-      }
-      return weightMST;
+        return (int)ans;
     }
 };
 ```
 
-*Generated on: 12/8/2026, 11:01:19 PM*
+*Generated on: 12/9/2026, 8:40:37 PM*
