@@ -1,85 +1,57 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimum-weight-cycle/1)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/shortest-cycle/1?_gl=1*1kaxvf4*_up*MQ..*_gs*MQ..&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09pbgqNAyqVxhcm8IAnjUTMlLJhIC1w5aC7xa3QAQYivF9iTVK4woaUaAsehEALw_wcB&gbraid=0AAAAAC9yBkCuY1XCOe54dwAzS3bpeogBG)
 
 ### Problem Description
 
-**Task:** Given an undirected and weighted graph represented by an adjacency list adj[][][], where adj[u] contains pairs [v, w] representing an edge between vertices u and v with weight w.Find the minimum weight cycle in the graph and return its total weight.Note: The graph is guaranteed to contain at least one cycle.Examples:Input: adj[][][] = [[[1, 2], [4, 3]], [[0, 2], [2, 2], [3, 1], [4, 1]], [[1, 2], [3, 4]], [[1, 1], [2, 4]], [[1, 1], [0, 3]]]Output: 6
+**Task:** Given an undirected graph with V vertices numbered from 0 to V-1, represented by a 2D adjacency list adj[][], where adj[i] contains all vertices adjacent to vertex i.Find the length of the shortest cycle in the graph. If the graph does not contain any cycle, return -1. Note: A cycle is a path that starts and ends at the same vertex without repeating any edge or vertex (except the start/end vertex). The shortest cycle is the one with the minimum number of edges.Examples:Input: adj[][] = [[5, 6], [5, 6, 4], [6, 3], [2, 4], [3, 1], [0, 1], [0, 1, 2]]Output: 4
 
 #### Examples
 
 ##### Example 1
 
-- **Output:**
-```text
-5
-```
-- **Explanation:** Minimum-weighted cycle is 1 - > 3 - > 4 - > 1 with a total weight of 5(1 + 2 + 2).
+- **Explanation:** Possible cycles include:1 - > 2 - > 6 - > 1 (length = 3)1 - > 2 - > 3 - > 4 - > 1 (length = 4)0 - > 5 - > 1 - > 6 - > 0 (length = 4)The smallest one is 1 - > 2 - > 6 - > 1, with length 3.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O(E * (V + E) log V)
-- **Expected Auxiliary Space Complexity:** O(V + E)
+- **Expected Time Complexity:** O(V  * (V + E))
+- **Expected Auxiliary Space Complexity:** O(V)
 
 ### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-09 20:40:11
+- **Submitted:** 2026-12-10 22:14:15
 - **Status:** Correct
 - **Marks:** 8
 
 ```cpp
 class Solution {
   public:
-    int findMinCycle(vector<vector<vector<int>>>& adj) {
-        int n = adj.size();
-        const long long INF = LLONG_MAX / 4;
-        long long ans = INF;
-
-        for (int u = 0; u < n; u++) {
-            for (int i = 0; i < (int)adj[u].size(); i++) {
-                int v = adj[u][i][0];
-                int w = adj[u][i][1];
-
-                if (v < u) continue;          // each undirected edge handled once
-                if (v == u) {                 // self-loop is itself a cycle
-                    ans = min(ans, (long long)w);
-                    continue;
-                }
-
-                // Dijkstra from u to v, ignoring this particular edge (index i at u)
-                vector<long long> dist(n, INF);
-                priority_queue<pair<long long,int>,
-                               vector<pair<long long,int>>,
-                               greater<pair<long long,int>>> pq;
-                dist[u] = 0;
-                pq.push({0, u});
-
-                while (!pq.empty()) {
-                    auto [d, x] = pq.top();
-                    pq.pop();
-                    if (d > dist[x]) continue;
-                    if (d + w >= ans) break;  // can't improve the answer
-                    if (x == v) {
-                        ans = min(ans, d + w);
-                        break;
-                    }
-                    for (int j = 0; j < (int)adj[x].size(); j++) {
-                        if (x == u && j == i) continue;   // skip the removed edge
-                        int y = adj[x][j][0];
-                        int wt = adj[x][j][1];
-                        if (dist[y] > d + wt) {
-                            dist[y] = d + wt;
-                            pq.push({dist[y], y});
-                        }
+    int shortCycle(vector<vector<int>>& adj) {
+        int n = adj.size(), ans = INT_MAX;
+        for (int s = 0; s < n; s++) {
+            vector<int> dist(n, -1), par(n, -1);
+            queue<int> q;
+            dist[s] = 0;
+            q.push(s);
+            while (!q.empty()) {
+                int u = q.front();
+                q.pop();
+                for (int v : adj[u]) {
+                    if (dist[v] == -1) {
+                        dist[v] = dist[u] + 1;
+                        par[v] = u;
+                        q.push(v);
+                    } else if (par[u] != v) {
+                        ans = min(ans, dist[u] + dist[v] + 1);
                     }
                 }
             }
         }
-        return (int)ans;
+        return ans == INT_MAX ? -1 : ans;
     }
 };
 ```
 
-*Generated on: 12/9/2026, 8:40:37 PM*
+*Generated on: 12/10/2026, 10:14:48 PM*
