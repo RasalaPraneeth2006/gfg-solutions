@@ -1,86 +1,66 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/shortest-path-in-weighted-undirected-graph/1?_gl=1*p5tz8u*_up*MQ..*_gs*MQ..&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09pbgqNAyqVxhcm8IAnjUTMlLJhIC1w5aC7xa3QAQYivF9iTVK4woaUaAsehEALw_wcB&gbraid=0AAAAAC9yBkCuY1XCOe54dwAzS3bpeogBG)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/minimize-the-heights3351/1?_gl=1*3ntdbg*_up*MQ..*_gs*MQ..&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09pbgqNAyqVxhcm8IAnjUTMlLJhIC1w5aC7xa3QAQYivF9iTVK4woaUaAsehEALw_wcB&gbraid=0AAAAAC9yBkCuY1XCOe54dwAzS3bpeogBG)
 
 ### Problem Description
 
-**Task:** Given an undirected weighted graph with V vertices numbered from 1 to V, represented by an adjacency list adj[][][], where adj[u] contains pairs [v, w] representing an undirected edge between vertices u and v with weight w.You are also given two vertices src and dest. Find the shortest path from src to dest.If multiple shortest paths exist with the same total weight, return the one whose sequence of vertices is lexicographically smallest.If no path exists between src and dest, return {-1}.Note: The graph contains only positive-weighted edges, and the adjacency list follows 1-based indexing.Examples:Input: adj[][][] = [[[2, 2], [4, 1]], [[1, 2], [5, 5], [3, 4]], [[2, 4], [4, 3], [5, 1]], [[1, 1], [3, 3]], [[2, 5], [3, 1]]], src = 1, dest = 5Output: [1, 4, 3, 5]
+**Task:** Given an array arr[] representing the heights of n towers and a positive integer k. For each tower, perform exactly one of the following operations exactly once:Increase its height by k, orDecrease its height by k.After performing the operation on every tower, the height of any tower must not become negative.Return the minimum possible difference between the heights of the tallest and the shortest towers after modifying all the towers.Examples :Input: k = 2, arr[] = [1, 5, 8, 10]
 
 #### Examples
 
 ##### Example 1
 
-- **Explanation:** Since there is no path between vertices 1 and 5, so return [-1].
+- **Output:**
+```text
+5
+```
+- **Explanation:** The array can be modified as [1+k, 5-k, 8-k, 10-k] = [3, 3, 6, 8]. The difference between the largest and the smallest is 8-3 = 5.
+
+##### Example 2
+
+- **Input:**
+```text
+k = 3, arr[] = [3, 9, 12, 16, 20]
+```
+- **Output:**
+```text
+11
+```
+- **Explanation:** The array can be modified as [3+k, 9+k, 12-k, 16-k, 20-k] = [6, 12, 9, 13, 17]. The difference between the largest and the smallest is 17-6 = 11.
 
 ### Time and Auxiliary Space Complexity
 
-- **Expected Time Complexity:** O((V + E) log V)
-- **Expected Auxiliary Space Complexity:** O(V + E)
+- **Expected Time Complexity:** O(n log n)
+- **Expected Auxiliary Space Complexity:** O(1)
 
 ### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-18 23:01:46
+- **Submitted:** 2026-12-19 21:50:12
 - **Status:** Correct
 - **Marks:** 4
 
 ```cpp
 class Solution {
   public:
-    vector<int> shortestPath(vector<vector<vector<int>>> &adj, int src, int dest) {
-        int V = adj.size();
-        const long long INF = 1e18;
-        vector<long long> dist(V + 1, INF);
+    int getMinDiff(vector<int> &arr, int k) {
 
-        // Min-heap storing {distance_to_dest, vertex}
-        priority_queue<pair<long long, int>,
-                       vector<pair<long long, int>>,
-                       greater<pair<long long, int>>> pq;
+      sort(arr.begin(), arr.end());
+      int n = arr.size();
+      int ans = arr[n - 1] - arr[0];
+      for (int i = 1; i < n; i++) {
 
-        dist[dest] = 0;
-        pq.push({0, dest});
-
-        // 1. Reverse Dijkstra from dest
-        while (!pq.empty()) {
-            auto [d, u] = pq.top();
-            pq.pop();
-
-            if (d > dist[u]) continue;
-
-            for (const auto &edge : adj[u - 1]) {
-                int v = edge[0];
-                int w = edge[1];
-                if (d + w < dist[v]) {
-                    dist[v] = d + w;
-                    pq.push({dist[v], v});
-                }
-            }
-        }
-
-        if (dist[src] == INF) return {-1};
-
-        // 2. Greedily walk from src to dest picking the smallest valid neighbor
-        vector<int> path;
-        int curr = src;
-        path.push_back(curr);
-
-        while (curr != dest) {
-            int bestNext = INT_MAX;
-            for (const auto &edge : adj[curr - 1]) {
-                int v = edge[0];
-                int w = edge[1];
-                if (dist[v] != INF && w + dist[v] == dist[curr]) {
-                    bestNext = min(bestNext, v);
-                }
-            }
-            curr = bestNext;
-            path.push_back(curr);
-        }
-
-        return path;
+        if (arr[i] - k < 0)
+          continue;
+          
+        int mini = min(arr[0] + k, arr[i] - k);
+        int maxi = max(arr[i - 1] + k, arr[n - 1] - k);
+        ans = min(ans, (maxi - mini));
+      }
+      return ans;
     }
 };
 ```
 
-*Generated on: 12/18/2026, 11:02:09 PM*
+*Generated on: 12/19/2026, 9:50:41 PM*
