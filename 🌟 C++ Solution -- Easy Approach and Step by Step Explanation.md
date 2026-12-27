@@ -1,64 +1,54 @@
 ## 01. 🌟 C++ Solution || Easy Approach and Step by Step Explanation
 
-The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/nth-term-in-product-of-previous-k-terms-series/1?_gl=1*1b8ns9e*_up*MQ..*_gs*MQ..&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09pbgqNAyqVxhcm8IAnjUTMlLJhIC1w5aC7xa3QAQYivF9iTVK4woaUaAsehEALw_wcB&gbraid=0AAAAAC9yBkCuY1XCOe54dwAzS3bpeogBG)
+The problem can be found at the following link: [Question Link](https://www.geeksforgeeks.org/problems/lexicographically-largest-bitonic-sequence--104046/1?_gl=1*1ynpki4*_up*MQ..*_gs*MQ..&gclid=Cj0KCQjwlYHBBhD9ARIsALRu09pbgqNAyqVxhcm8IAnjUTMlLJhIC1w5aC7xa3QAQYivF9iTVK4woaUaAsehEALw_wcB&gbraid=0AAAAAC9yBkCuY1XCOe54dwAzS3bpeogBG)
 
 ### Problem Description
 
-**Task:** Given an integer n and an array arr[] of size k, representing the first k terms of a sequence, find the term F(n). Each subsequent term is defined as the product of the previous k terms.The sequence is defined as follows:F(i) = arr[i], for 0 ≤ i < k.F(i) = F(i - 1) × F(i - 2) × ... × F(i - k), for i ≥ k.Here, F(i) represents the term at index i. Since the answer can be very large, return it modulo 10⁹ + 7.Note: The sequence follows zero-based indexing.Examples:Input: n = 5, arr[] = [1, 2]Output: 32Explanation: Each term is the product of the previous two terms. The sequence is [1, 2, 2, 4, 8, 32]. Therefore, F_5 = 32.Input: n = 5, arr[] = [1, 2, 3]Output: 648Explanation: Each term is the product of the previous three terms. The sequence is [1, 2, 3, 6, 36, 648]. Therefore, F_5 = 648.Input: n = 7, arr[] = [2, 3]Output: 408146688Explanation: The sequence is [2, 3, 6, 18, 108, 1944, 209952, 408146688]. Therefore, F_7 = 408146688.
+**Task:** Given three integers n, l and r, construct the lexicographically largest bitonic sequence of length n such that every element lies within the range [l, r] (inclusive). A bitonic sequence is a sequence that first strictly increases and then strictly decreases, with exactly one peak element.Both the strictly increasing and strictly decreasing parts must contain at least two elements each, including the common peak element. If no such sequence can be constructed, return [-1].Examples:Input: n = 5, l = 3, r = 10Output: [9, 10, 9, 8, 7]Explanation: The sequence strictly increases from 9 to 10 and then strictly decreases from 10 to 7. It is the lexicographically largest valid bitonic sequence of length 5 within the given range.Input: n = 7, l = 2, r = 5Output: [2, 3, 4, 5, 4, 3, 2]Explanation: The sequence strictly increases from 2 to 5 and then strictly decreases from 5 to 2.Input: n = 6, l = 1, r = 3Output: [-1]Explanation: The maximum possible length of a bitonic sequence is 5. Therefore, constructing a sequence of length 6 is not possible.
 
 ### Time and Auxiliary Space Complexity
 
 - **Expected Time Complexity:** O(n)
-- **Expected Auxiliary Space Complexity:** O(k)
+- **Expected Auxiliary Space Complexity:** O(1)
 
 ### Accepted Solutions (1)
 
 #### Solution 1 (C++)
 
-- **Submitted:** 2026-12-25 22:50:44
+- **Submitted:** 2026-12-27 22:42:24
 - **Status:** Correct
-- **Marks:** 4
+- **Marks:** 2
 
 ```cpp
 class Solution {
   public:
-    int findNthTerm(int n, vector<int>& arr) {
-        const long long MOD = 1e9 + 7;
-        int k = arr.size();
-        if (n < k) return arr[n] % MOD;
-
-        // Store the sliding window of the last k terms
-        deque<long long> dq;
-        for (int x : arr) {
-            dq.push_back(x % MOD);
-        }
-
-        int old = 0;        // Remaining precomputed suffix products in dq
-        long long pre = 1;  // Running product of newly added terms
-
-        for (int i = k; i <= n; i++) {
-            // Every k steps, convert the current k raw elements into suffix products
-            if (old == 0) {
-                for (int j = k - 2; j >= 0; j--) {
-                    dq[j] = (dq[j] * dq[j + 1]) % MOD;
-                }
-                old = k;
-                pre = 1;
+    vector<int> bitonicArray(int n, int l, int r) {
+        // code here
+        vector<int> ans(n);
+        int i;
+        
+        for(i=1;i<n-1;i++)
+        {
+            if(n-i-1<=(r-l) && i<=(r-l))
+            {
+                break;
             }
-
-            // Product of previous k terms = (suffix product of old window) * (prefix product of new terms)
-            long long term = (dq.front() * pre) % MOD;
-
-            dq.pop_front();
-            old--;
-
-            dq.push_back(term);
-            pre = (pre * term) % MOD;
         }
-
-        return dq.back();
+        ans[i]=r;
+        int temp=r;
+        for(int j=i-1;j>=0;j--)
+        {
+            if(temp<l) return {-1};
+            ans[j]=--temp;
+        }
+        for(int j=i+1;j<n;j++)
+        {
+            if(temp<l) return {-1};
+            ans[j]=--r;
+        }
+        return ans;
     }
 };
 ```
 
-*Generated on: 12/25/2026, 10:51:08 PM*
+*Generated on: 12/27/2026, 10:42:50 PM*
